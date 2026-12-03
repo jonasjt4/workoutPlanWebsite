@@ -1,0 +1,728 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f5f7">
+<title>Training.</title>
+<style>
+:root{
+ --bg:#f5f5f7;--surface:#fff;--soft:#eeeeF2;--text:#17171a;
+ --muted:#85858e;--line:#e4e4e9;--blue:#087cff;
+ --green:#239c67;--red:#e15c5c;
+}
+body.dark{
+ --bg:#111113;--surface:#1c1c20;--soft:#29292e;
+ --text:#f5f5f7;--muted:#a0a0aa;--line:#35353b;
+ --blue:#409cff;--green:#45cb8b;--red:#ff7373;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ transition:background .2s;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:850px;margin:auto;padding:22px 17px 70px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px}
+.logo{font-size:21px;font-weight:800;letter-spacing:-1px}
+.logo span{color:var(--blue)}
+h1{font-size:32px;letter-spacing:-1.3px;margin:0}
+h2{font-size:21px;letter-spacing:-.5px;margin:0}
+h3{font-size:16px;margin:0}
+p{color:var(--muted);line-height:1.5}
+.small{font-size:12px}
+.muted{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:19px;padding:18px}
+.tabs{display:flex;gap:5px;background:var(--soft);padding:5px;border-radius:13px;margin:24px 0}
+.tab{flex:1;border:0;background:none;color:var(--muted);padding:11px 5px;border-radius:9px;font-weight:650}
+.tab.active{background:var(--surface);color:var(--text)}
+.primary,.secondary,.danger{
+ border:0;border-radius:11px;padding:12px 16px;font-weight:650
+}
+.primary{background:var(--blue);color:white}
+.secondary{background:var(--soft);color:var(--text)}
+.danger{background:#ffeded;color:#c33}
+body.dark .danger{background:#482525;color:#ff9292}
+.full{width:100%;margin-top:12px}
+.section{margin-top:20px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:15px 0}
+.day{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 2px}
+.day.selected{border:2px solid var(--blue);background:var(--soft)}
+.day span{font-size:11px;color:var(--muted)}
+.day strong{display:block;font-size:12px;margin-top:5px}
+.dot{width:5px;height:5px;background:var(--green);border-radius:50%;margin:6px auto 0}
+.dot.empty{background:var(--line)}
+.progress{height:6px;background:var(--soft);border-radius:20px;overflow:hidden;margin:15px 0 7px}
+.progress>div{height:100%;background:var(--blue);transition:width .25s}
+.exercise-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:19px;margin-top:14px}
+.exercise-title{font-size:23px;font-weight:750;letter-spacing:-.6px}
+.set-card{border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:11px}
+.set-card.completed{opacity:.55}
+.set-header{display:flex;justify-content:space-between;align-items:center}
+.field{background:var(--soft);border:1px solid transparent;color:var(--text);padding:10px;border-radius:9px;width:80px;text-align:center}
+.field:focus{outline:2px solid var(--blue)}
+.plates{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.plate{background:var(--soft);border-radius:12px;padding:10px 4px;text-align:center}
+.plate svg{width:46px;height:46px}
+.plate-name{font-size:12px;font-weight:700}
+.plate-stock{font-size:10px;color:var(--muted);margin-top:3px}
+.counter{display:flex;justify-content:center;align-items:center;gap:9px;margin-top:8px}
+.counter button{width:28px;height:28px;border:0;border-radius:8px;background:var(--surface);color:var(--text);font-size:18px}
+.counter strong{min-width:15px}
+.load{font-size:15px;font-weight:750;margin-top:13px}
+.load span{color:var(--blue)}
+.rest{background:var(--soft);border-radius:13px;padding:13px;margin-top:15px}
+.timer-number{font-size:29px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.set-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.done{background:var(--soft);color:var(--text);border:0;border-radius:9px;padding:10px 13px;font-weight:650}
+.done.checked{background:#d9f6e6;color:#167346}
+body.dark .done.checked{background:#17432f;color:#75e4a8}
+.exercise-list{display:flex;flex-direction:column;gap:8px;margin-top:15px}
+.exercise-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.exercise-row.current{border:2px solid var(--blue)}
+.exercise-row.complete{opacity:.55}
+.exercise-row .name{font-weight:650;font-size:14px}
+.notice{padding:13px;background:var(--soft);border-radius:12px;color:var(--muted);font-size:12px;line-height:1.5}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{font-size:27px;font-weight:800;margin-top:7px}
+.history{padding:13px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+.chart{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:20px}
+.barwrap{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px}
+.bar{background:var(--blue);width:100%;max-width:40px;border-radius:6px 6px 2px 2px}
+.barlabel{font-size:10px;color:var(--muted)}
+.formrow{margin-top:14px}
+.formrow label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.formrow input,.formrow select{width:100%;background:var(--soft);border:1px solid var(--line);color:var(--text);padding:12px;border-radius:10px}
+.editor-item{padding:13px 0;border-bottom:1px solid var(--line)}
+.editor-controls{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.editor-controls button{padding:8px 10px;font-size:12px}
+.hidden{display:none!important}
+.footer{text-align:center;color:var(--muted);font-size:11px;margin-top:35px}
+@media(max-width:560px){
+ .app{padding:17px 12px 55px}
+ h1{font-size:29px}
+ .week{gap:3px}
+ .day{padding:10px 1px}
+ .day strong{font-size:10px}
+ .exercise-card{padding:14px}
+ .exercise-title{font-size:20px}
+ .statgrid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="logo">TRAINING<span>.</span></div>
+ <button class="secondary" id="theme">☾</button>
+</header>
+
+<p class="small" id="date"></p>
+<h1>Let's get stronger.</h1>
+<p>Your personal training space.</p>
+
+<div class="tabs">
+ <button class="tab active" data-page="workout">Workout</button>
+ <button class="tab" data-page="progress">Progress</button>
+ <button class="tab" data-page="settings">Settings</button>
+</div>
+
+<!-- WORKOUT -->
+<section id="workout">
+ <div class="week" id="week"></div>
+
+ <div class="card">
+  <div class="topline">
+   <div><div class="small muted" id="dayName"></div><h2 id="workoutName"></h2></div>
+   <span class="small muted" id="exerciseCount"></span>
+  </div>
+  <div class="progress"><div id="progressBar"></div></div>
+  <div class="small muted" id="progressText"></div>
+ </div>
+
+ <div id="activeExercise"></div>
+
+ <div class="section">
+  <div class="topline">
+   <h3>Workout exercises</h3>
+   <span class="small muted">Your session</span>
+  </div>
+  <div class="exercise-list" id="exerciseList"></div>
+ </div>
+
+ <div id="finishPanel" class="card section hidden">
+  <h2>Workout completed!</h2>
+  <p>Excellent work. Your session is ready to save.</p>
+  <div id="finishStats"></div>
+  <button class="primary full" id="saveWorkout">Save workout</button>
+ </div>
+</section>
+
+<!-- PROGRESS -->
+<section id="progress" class="hidden">
+ <h1>Your progress.</h1>
+ <p>Track your strength over time.</p>
+ <div class="statgrid section">
+  <div class="card"><div class="small muted">Workouts</div><div class="stat" id="sessions">0</div></div>
+  <div class="card"><div class="small muted">Sets</div><div class="stat" id="sets">0</div></div>
+  <div class="card"><div class="small muted">Volume (kg)</div><div class="stat" id="volume">0</div></div>
+ </div>
+ <div class="card section">
+  <h2>Exercise progression</h2>
+  <div class="formrow"><select id="chartSelect"></select></div>
+  <div class="chart" id="chart"></div>
+  <p class="small muted" id="chartInfo"></p>
+ </div>
+ <div class="card section">
+  <h2>Personal records</h2>
+  <div id="records"></div>
+ </div>
+ <div class="card section">
+  <div class="topline"><h2>History</h2><button class="secondary" id="export">Export</button></div>
+  <div id="history"></div>
+ </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings" class="hidden">
+ <h1>Settings.</h1>
+ <p>Manage your workouts and equipment.</p>
+
+ <div class="card section">
+  <h2>Edit workouts</h2>
+  <p class="small">Choose a day to customise its exercises, sets and repetitions.</p>
+  <div class="formrow"><label>Workout day</label><select id="editDay"></select></div>
+  <div class="formrow"><label>Workout name</label><input id="editName" placeholder="Workout name"></div>
+  <div id="editorList"></div>
+  <button class="secondary full" id="addExercise">+ Add exercise</button>
+  <button class="primary full" id="savePlan">Save workout changes</button>
+ </div>
+
+ <div class="card section">
+  <h2>Plate inventory</h2>
+  <p class="small">These are the plates you own in total.</p>
+  <div id="inventory"></div>
+ </div>
+
+ <div class="card section">
+  <h2>Equipment setup</h2>
+  <p class="small">The plate selector calculates the weight of your loaded equipment. To show the real total, it needs to know the weight of the empty bar or dumbbell handle.</p>
+  <div class="formrow">
+   <label>Empty barbell weight (kg)</label>
+   <input id="barWeight" type="number" min="0" step=".1">
+  </div>
+  <div class="formrow">
+   <label>One empty dumbbell handle (kg)</label>
+   <input id="handleWeight" type="number" min="0" step=".1">
+  </div>
+  <button class="primary full" id="saveEquipment">Save equipment setup</button>
+  <div class="notice" style="margin-top:12px">
+   Example: if your empty bar weighs 10 kg and you add 5 kg of plates to each side, the total barbell weight is 20 kg.
+  </div>
+ </div>
+
+ <div class="card section">
+  <h2>Backup</h2>
+  <p class="small">Your data is saved in this browser. Export it to transfer your progress to another device.</p>
+  <button class="secondary full" id="export2">Export backup</button>
+  <label class="secondary full" style="display:block;text-align:center;cursor:pointer">
+   Import backup
+   <input type="file" id="import" accept=".json" hidden>
+  </label>
+ </div>
+</section>
+
+<div class="footer">TRAINING. · Keep getting stronger.</div>
+</div>
+
+<script>
+const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const PLATES=[
+ {weight:3,stock:8,color:"#2874bd"},
+ {weight:2.5,stock:4,color:"#269b69"},
+ {weight:1.25,stock:4,color:"#df9632"}
+];
+const DEFAULTS=[
+ {name:"Full body",ex:[
+  ["Barbell squat",3,"5–6","bar"],
+  ["Dumbbell bench press",3,"6–8","pair"],
+  ["Barbell bent-over row",3,"6–8","bar"],
+  ["Dumbbell Romanian deadlift",2,"8","pair"],
+  ["Dumbbell lateral raises",2,"12","pair"],
+  ["Plank",3,"45 sec","body"]]},
+ {name:"Push A",ex:[
+  ["Barbell bench press",4,"5–6","bar"],
+  ["Incline dumbbell press",3,"8–10","pair"],
+  ["Dumbbell shoulder press",2,"8–10","pair"],
+  ["Dumbbell lateral raises",3,"12–15","pair"],
+  ["Lying dumbbell triceps extension",3,"10–12","pair"]]},
+ {name:"Pull A",ex:[
+  ["Barbell bent-over row",4,"6–8","bar"],
+  ["One-arm dumbbell row",3,"8–10","single"],
+  ["Dumbbell reverse fly",3,"12–15","pair"],
+  ["Barbell biceps curl",3,"8–10","bar"],
+  ["Hammer curls",2,"10–12","pair"]]},
+ {name:"Rest",ex:[]},
+ {name:"Legs",ex:[
+  ["Barbell squat",4,"5–8","bar"],
+  ["Dumbbell Romanian deadlift",3,"8–10","pair"],
+  ["Bulgarian split squat",3,"8","pair"],
+  ["Dumbbell lunges",2,"10","pair"],
+  ["Standing calf raises",3,"15","pair"],
+  ["Plank",3,"45–60 sec","body"]]},
+ {name:"Push B",ex:[
+  ["Incline dumbbell press",4,"6–8","pair"],
+  ["Flat dumbbell bench press",3,"8–10","pair"],
+  ["Dumbbell lateral raises",3,"12–15","pair"],
+  ["Overhead dumbbell triceps extension",3,"10–12","single"]]},
+ {name:"Pull B",ex:[
+  ["Barbell bent-over row",3,"8–10","bar"],
+  ["One-arm dumbbell row",3,"10","single"],
+  ["Dumbbell reverse fly",2,"12–15","pair"],
+  ["Barbell biceps curl",3,"10","bar"],
+  ["Alternating dumbbell curl",2,"10–12","pair"],
+  ["Hammer curls",2,"10–12","pair"]]}
+];
+const KEY="training_simple_v3";
+const fresh=()=>({
+ plans:JSON.parse(JSON.stringify(DEFAULTS)),
+ history:[],drafts:{},
+ equipment:{barWeight:0,handleWeight:0}
+});
+let data;
+try{
+ data=JSON.parse(localStorage.getItem(KEY))||fresh();
+}catch(e){data=fresh()}
+if(!data.plans||data.plans.length!==7)data.plans=JSON.parse(JSON.stringify(DEFAULTS));
+data.history ||= [];data.drafts ||= {};
+data.equipment ||= {barWeight:0,handleWeight:0};
+
+let day=(new Date().getDay()+6)%7;
+let current=0;
+let session={};
+let rest=90,remaining=90,timer=null,running=false;
+
+const $=id=>document.getElementById(id);
+const plan=()=>data.plans[day];
+const key=()=>new Date().toLocaleDateString("en-CA")+"_"+day;
+const num=x=>Number(x)||0;
+const fmt=x=>Number(x.toFixed(2)).toString();
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function plateSVG(p){
+ return `<svg viewBox="0 0 80 80">
+ <circle cx="40" cy="40" r="34" fill="${p.color}"/>
+ <circle cx="40" cy="40" r="8" fill="#c9cbd0" stroke="#888" stroke-width="2"/>
+ <circle cx="40" cy="40" r="29" fill="none" stroke="white" stroke-opacity=".25" stroke-width="2"/>
+ <text x="40" y="45" fill="white" font-size="13" font-weight="bold" text-anchor="middle">${p.weight}</text>
+ </svg>`;
+}
+function multiplier(type){return type==="pair"?4:type==="body"?0:2}
+function maxPerSide(type,i){return Math.floor(PLATES[i].stock/multiplier(type))}
+function baseWeight(type){
+ if(type==="bar")return num(data.equipment.barWeight);
+ if(type==="pair"||type==="single")return num(data.equipment.handleWeight);
+ return 0;
+}
+function load(plates,type){
+ return baseWeight(type)+2*plates.reduce((a,n,i)=>a+n*PLATES[i].weight,0);
+}
+function lastSet(name){
+ for(let h=data.history.length-1;h>=0;h--){
+  const e=data.history[h].exercises.find(x=>x.name===name);
+  if(e&&e.sets.length)return e.sets[e.sets.length-1];
+ }
+ return null;
+}
+function blankSet(prev){
+ return {plates:prev?.plates?[...prev.plates]:[0,0,0],reps:"",done:false};
+}
+function getSession(){
+ if(!data.drafts[key()]){
+  data.drafts[key()]={};
+  plan().ex.forEach((e,i)=>{
+   const prev=lastSet(e[0]);
+   data.drafts[key()][i]={
+    sets:Array.from({length:e[1]},()=>blankSet(prev))
+   };
+  });
+ }
+ return data.drafts[key()];
+}
+function syncSession(){
+ session=getSession();
+ const ex=plan().ex;
+ let next=ex.findIndex((e,i)=>!session[i]?.sets?.length||
+  session[i].sets.some(s=>!s.done));
+ current=next<0?ex.length:next;
+}
+function progress(){
+ const all=Object.values(session).flatMap(x=>x.sets);
+ const done=all.filter(s=>s.done).length;
+ $("progressBar").style.width=(all.length?done/all.length*100:0)+"%";
+ $("progressText").textContent=done+" of "+all.length+" sets completed";
+ $("exerciseCount").textContent=plan().ex.length+" exercises";
+}
+function renderWeek(){
+ $("week").innerHTML=DAYS.map((d,i)=>{
+  const completed=data.history.some(h=>h.day===i&&h.date===today());
+  return `<button class="day ${day===i?"selected":""}" data-day="${i}">
+   <span>${d.slice(0,3)}</span><strong>${["FB","P","PU","R","L","P","PU"][i]}</strong>
+   <div class="dot ${completed?"":"empty"}"></div></button>`;
+ }).join("");
+}
+function today(){return new Date().toLocaleDateString("en-CA")}
+function renderPlates(e,i,j,s){
+ const type=e[3];
+ if(type==="body")return `<div class="notice">Bodyweight exercise · No plates required.</div>`;
+ return `<div class="plates">${PLATES.map((p,k)=>{
+  const max=maxPerSide(type,k);
+  return `<div class="plate">
+   ${plateSVG(p)}
+   <div class="plate-name">${p.weight} kg</div>
+   <div class="plate-stock">Max ${max} / side</div>
+   <div class="counter">
+    <button data-act="minus" data-ex="${i}" data-set="${j}" data-plate="${k}">−</button>
+    <strong>${s.plates[k]}</strong>
+    <button data-act="plus" data-ex="${i}" data-set="${j}" data-plate="${k}">+</button>
+   </div>
+  </div>`;
+ }).join("")}</div>
+ <div class="load">Total load: <span>${fmt(load(s.plates,type))} kg</span>
+ ${type==="pair"?"<span class='muted small'>per dumbbell</span>":""}</div>`;
+}
+function renderActive(){
+ const ex=plan().ex;
+ if(!ex.length){
+  $("activeExercise").innerHTML='<div class="card section"><h2>Rest day</h2><p>Swimming only. Recover and get ready for your next session.</p></div>';
+  $("finishPanel").classList.add("hidden");
+  return;
+ }
+ if(current>=ex.length){
+  $("activeExercise").innerHTML="";
+  $("finishPanel").classList.remove("hidden");
+  const sets=Object.values(session).flatMap(x=>x.sets).filter(s=>s.done);
+  $("finishStats").innerHTML=`<div class="statgrid">
+   <div><div class="small muted">Exercises</div><h2>${ex.length}</h2></div>
+   <div><div class="small muted">Sets</div><h2>${sets.length}</h2></div>
+   <div><div class="small muted">Volume</div><h2>${Math.round(sets.reduce((a,s)=>a+s.load*s.reps,0))} kg</h2></div>
+  </div>`;
+  return;
+ }
+ $("finishPanel").classList.add("hidden");
+ const e=ex[current],s=session[current];
+ const prev=lastSet(e[0]);
+ $("activeExercise").innerHTML=`
+ <div class="exercise-card">
+  <div class="topline">
+   <span class="small muted">EXERCISE ${current+1} OF ${ex.length}</span>
+   <span class="small muted">${e[1]} sets · ${e[2]} reps</span>
+  </div>
+  <div class="exercise-title" style="margin-top:12px">${e[0]}</div>
+  <div class="small muted" style="margin-top:6px">${prev?"Previous session: "+fmt(prev.load)+" kg × "+prev.reps+" reps":"First time recording this exercise"}</div>
+  <div class="progress"><div style="width:${s.sets.filter(x=>x.done).length/e[1]*100}%"></div></div>
+  ${s.sets.map((set,j)=>`
+   <div class="set-card ${set.done?"completed":""}">
+    <div class="set-header">
+     <strong>Set ${j+1}</strong>
+     <span class="small muted">${set.done?"Completed":"In progress"}</span>
+    </div>
+    ${renderPlates(e,current,j,set)}
+    <div class="set-actions">
+     <label class="small muted">Reps<br>
+      <input class="field" type="number" min="0" placeholder="${e[2]}" value="${set.reps}" data-reps="${j}">
+     </label>
+     <button class="done ${set.done?"checked":""}" data-act="done" data-set="${j}" style="margin-top:17px">
+      ${set.done?"✓ Done":"Complete set"}
+     </button>
+    </div>
+   </div>`).join("")}
+  <div class="rest">
+   <div class="topline">
+    <div><div class="small muted">REST TIMER</div><div class="timer-number" id="restDisplay">${clock(remaining)}</div></div>
+    <div class="set-actions">
+     <button class="secondary" id="restStart">${running?"Pause":"Start"}</button>
+     <button class="secondary" id="restReset">↺</button>
+    </div>
+   </div>
+  </div>
+ </div>`;
+ $("restStart").addEventListener("click",startTimer);
+ $("restReset").addEventListener("click",()=>setTimer(rest));
+}
+function renderList(){
+ $("exerciseList").innerHTML=plan().ex.map((e,i)=>{
+  const done=session[i]?.sets?.every(s=>s.done);
+  return `<div class="exercise-row ${done?"complete":""} ${i===current?"current":""}">
+   <div><div class="name">${done?"✓ ":i===current?"● ":""}${e[0]}</div>
+   <div class="small muted">${e[1]} sets · ${e[2]} reps</div></div>
+   <span class="small muted">${done?"Done":i===current?"Now":"Next"}</span>
+  </div>`;
+ }).join("");
+}
+function renderWorkout(){
+ syncSession();
+ $("dayName").textContent=DAYS[day].toUpperCase();
+ $("workoutName").textContent=plan().name;
+ renderWeek();progress();renderActive();renderList();
+}
+$("week").addEventListener("click",e=>{
+ const b=e.target.closest("[data-day]");if(!b)return;
+ day=Number(b.dataset.day);renderWorkout();
+});
+$("activeExercise").addEventListener("input",e=>{
+ if(!e.target.matches("[data-reps]"))return;
+ session[current].sets[Number(e.target.dataset.reps)].reps=e.target.value;
+ save();
+});
+$("activeExercise").addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");if(!b)return;
+ const action=b.dataset.act;
+ const j=Number(b.dataset.set);
+ const s=session[current].sets[j];
+ if(action==="plus"||action==="minus"){
+  const k=Number(b.dataset.plate);
+  const next=s.plates[k]+(action==="plus"?1:-1);
+  if(next<0||next>maxPerSide(plan().ex[current][3],k))return;
+  s.plates[k]=next;
+  save();renderActive();return;
+ }
+ if(action==="done"){
+  if(!s.done){
+   if(!s.reps||num(s.reps)<=0){alert("Enter your reps first.");return;}
+   s.done=true;s.load=load(s.plates,plan().ex[current][3]);
+   s.type=plan().ex[current][3];
+   save();
+   setTimer(rest);startTimer();
+   if(session[current].sets.every(x=>x.done)){
+    current++;
+   }
+  }else{
+   s.done=false;
+   current=Math.min(current,plan().ex.length-1);
+   save();
+  }
+  renderWorkout();
+ }
+});
+function saveWorkout(){
+ const exercises=plan().ex.map((e,i)=>({
+  name:e[0],type:e[3],
+  sets:session[i].sets.filter(s=>s.done).map(s=>({
+   plates:[...s.plates],reps:num(s.reps),
+   load:load(s.plates,e[3]),done:true
+  }))
+ })).filter(e=>e.sets.length);
+ if(!exercises.length)return;
+ data.history.push({id:Date.now(),date:today(),day,name:plan().name,exercises});
+ delete data.drafts[key()];save();
+ setTimer(rest);renderWorkout();renderStats();
+ alert("Workout saved!");
+}
+$("saveWorkout").addEventListener("click",saveWorkout);
+
+// TIMER
+function clock(n){return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
+function updateTimerDisplay(){
+ const el=$("restDisplay");if(el)el.textContent=clock(remaining);
+}
+function setTimer(n){
+ clearInterval(timer);timer=null;running=false;remaining=Math.max(0,n);
+ updateTimerDisplay();
+ const b=$("restStart");if(b)b.textContent="Start";
+}
+function startTimer(){
+ if(running){clearInterval(timer);timer=null;running=false;updateTimerDisplay();$("restStart").textContent="Start";return}
+ running=true;$("restStart").textContent="Pause";
+ timer=setInterval(()=>{
+  remaining=Math.max(0,remaining-1);updateTimerDisplay();
+  if(remaining===0){
+   clearInterval(timer);timer=null;running=false;
+   $("restStart").textContent="Start";
+   if(navigator.vibrate)navigator.vibrate([200,100,200]);
+  }
+ },1000);
+}
+
+// PROGRESS
+function names(){
+ return [...new Set(data.plans.flatMap(p=>p.ex.map(e=>e[0])))];
+}
+function renderStats(){
+ const all=data.history.flatMap(h=>h.exercises.flatMap(e=>e.sets));
+ $("sessions").textContent=data.history.length;
+ $("sets").textContent=all.length;
+ $("volume").textContent=Math.round(all.reduce((a,s)=>a+s.load*s.reps,0));
+ const select=$("chartSelect"),old=select.value;
+ select.innerHTML=names().map(n=>`<option>${n}</option>`).join("");
+ if(names().includes(old))select.value=old;
+ drawChart();
+ const records={};
+ data.history.forEach(h=>h.exercises.forEach(e=>e.sets.forEach(s=>{
+  if(s.load>0&&(!records[e.name]||s.load>records[e.name].load))
+   records[e.name]={load:s.load,reps:s.reps,date:h.date};
+ })));
+ $("records").innerHTML=Object.entries(records).map(([n,r])=>
+  `<div class="history"><div><strong>${n}</strong><div class="small muted">${r.date}</div></div><strong>${fmt(r.load)} kg × ${r.reps}</strong></div>`
+ ).join("")||'<p class="small muted">No records yet.</p>';
+ $("history").innerHTML=data.history.slice().reverse().map(h=>
+  `<div class="history"><div><strong>${h.name}</strong><div class="small muted">${h.date}</div></div><span class="small muted">${h.exercises.reduce((a,e)=>a+e.sets.length,0)} sets</span></div>`
+ ).join("")||'<p class="small muted">No workouts saved yet.</p>';
+}
+function drawChart(){
+ const name=$("chartSelect").value,groups={};
+ data.history.forEach(h=>h.exercises.filter(e=>e.name===name).forEach(e=>
+  e.sets.forEach(s=>{if(s.load>0)groups[h.date]=Math.max(groups[h.date]||0,s.load)})));
+ const values=Object.entries(groups).slice(-10),max=Math.max(1,...values.map(x=>x[1]));
+ $("chart").innerHTML=values.map(([d,w])=>
+  `<div class="barwrap"><span class="barlabel">${fmt(w)}</span><div class="bar" style="height:${w/max*100}%"></div><span class="barlabel">${d.slice(5)}</span></div>`
+ ).join("");
+ $("chartInfo").textContent=values.length?values.length+" sessions recorded":"Complete workouts to see your progress.";
+}
+$("chartSelect").addEventListener("change",drawChart);
+
+// WORKOUT EDITOR
+let editExercises=[];
+function renderEditor(){
+ const d=Number($("editDay").value);
+ const p=data.plans[d];
+ $("editName").value=p.name;
+ editExercises=JSON.parse(JSON.stringify(p.ex));
+ drawEditor();
+}
+function drawEditor(){
+ $("editorList").innerHTML=editExercises.map((e,i)=>`
+  <div class="editor-item">
+   <div class="formrow"><label>Exercise name</label>
+    <input data-i="${i}" data-field="name" value="${esc(e[0])}">
+   </div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div class="formrow"><label>Sets</label>
+     <input type="number" min="1" max="10" data-i="${i}" data-field="sets" value="${e[1]}">
+    </div>
+    <div class="formrow"><label>Rep target</label>
+     <input data-i="${i}" data-field="reps" value="${esc(e[2])}">
+    </div>
+   </div>
+   <div class="formrow"><label>Equipment</label>
+    <select data-i="${i}" data-field="type">
+     <option value="bar" ${e[3]==="bar"?"selected":""}>Barbell</option>
+     <option value="pair" ${e[3]==="pair"?"selected":""}>Dumbbell pair</option>
+     <option value="single" ${e[3]==="single"?"selected":""}>Single dumbbell</option>
+     <option value="body" ${e[3]==="body"?"selected":""}>Bodyweight / no plates</option>
+    </select>
+   </div>
+   <div class="editor-controls">
+    <button class="secondary" data-move="-1" data-i="${i}">↑</button>
+    <button class="secondary" data-move="1" data-i="${i}">↓</button>
+    <button class="danger" data-delete="${i}">Delete exercise</button>
+   </div>
+  </div>`).join("");
+}
+function esc(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+$("editDay").innerHTML=DAYS.map((d,i)=>`<option value="${i}">${d}</option>`).join("");
+$("editDay").addEventListener("change",renderEditor);
+$("editorList").addEventListener("input",e=>{
+ const i=Number(e.target.dataset.i),field=e.target.dataset.field;
+ if(!field)return;
+ const index={name:0,sets:1,reps:2,type:3}[field];
+ editExercises[i][index]=field==="sets"?Math.max(1,Math.min(10,num(e.target.value))):e.target.value;
+});
+$("editorList").addEventListener("change",e=>{
+ const i=Number(e.target.dataset.i),field=e.target.dataset.field;
+ if(field==="type")editExercises[i][3]=e.target.value;
+});
+$("editorList").addEventListener("click",e=>{
+ const del=e.target.closest("[data-delete]");
+ const move=e.target.closest("[data-move]");
+ if(del){editExercises.splice(Number(del.dataset.delete),1);drawEditor()}
+ if(move){
+  const i=Number(move.dataset.i),to=i+Number(move.dataset.move);
+  if(to<0||to>=editExercises.length)return;
+  [editExercises[i],editExercises[to]]=[editExercises[to],editExercises[i]];
+  drawEditor();
+ }
+});
+$("addExercise").addEventListener("click",()=>{
+ editExercises.push(["New exercise",3,"8–12","pair"]);drawEditor();
+});
+$("savePlan").addEventListener("click",()=>{
+ const d=Number($("editDay").value);
+ if(editExercises.some(e=>!String(e[0]).trim()||!String(e[2]).trim())){
+  alert("Every exercise needs a name and rep target.");return;
+ }
+ data.plans[d]={
+  name:$("editName").value.trim()||"Workout",
+  ex:editExercises.map(e=>[String(e[0]),Math.max(1,num(e[1])),String(e[2]),e[3]])
+ };
+ delete data.drafts;
+ data.drafts={};
+ save();
+ if(day===d)renderWorkout();
+ renderStats();
+ alert("Workout updated!");
+});
+
+// EQUIPMENT
+function renderEquipment(){
+ $("inventory").innerHTML=PLATES.map(p=>
+  `<div class="history"><span>${p.weight} kg plates</span><strong>${p.stock} owned</strong></div>`
+ ).join("");
+ $("barWeight").value=data.equipment.barWeight;
+ $("handleWeight").value=data.equipment.handleWeight;
+}
+$("saveEquipment").addEventListener("click",()=>{
+ data.equipment.barWeight=Math.max(0,num($("barWeight").value));
+ data.equipment.handleWeight=Math.max(0,num($("handleWeight").value));
+ save();renderWorkout();alert("Equipment setup saved.");
+});
+
+// NAVIGATION
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");
+ ["workout","progress","settings"].forEach(p=>$(p).classList.toggle("hidden",p!==b.dataset.page));
+ if(b.dataset.page==="progress")renderStats();
+ if(b.dataset.page==="settings"){renderEditor();renderEquipment()}
+}));
+
+// THEME
+function theme(dark){
+ document.body.classList.toggle("dark",dark);
+ $("theme").textContent=dark?"☀":"☾";
+ localStorage.setItem("training_theme",dark?"dark":"light");
+}
+$("theme").addEventListener("click",()=>theme(!document.body.classList.contains("dark")));
+
+// BACKUP
+function exportData(){
+ const a=document.createElement("a");
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+ a.href=url;a.download="training-backup.json";a.click();URL.revokeObjectURL(url);
+}
+$("export").addEventListener("click",exportData);
+$("export2").addEventListener("click",exportData);
+$("import").addEventListener("change",async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  const d=JSON.parse(await file.text());
+  if(!Array.isArray(d.history)||!Array.isArray(d.plans)||!d.equipment)throw Error();
+  if(!confirm("Replace your current data with this backup?"))return;
+  data=d;save();renderWorkout();renderStats();renderEditor();renderEquipment();
+  alert("Backup imported.");
+ }catch(err){alert("Invalid backup file.")}
+ e.target.value="";
+});
+
+// INIT
+if(localStorage.getItem("training_theme")==="dark")theme(true);
+$("date").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+renderWorkout();renderStats();renderEditor();renderEquipment();
+</script>
+</body>
+</html>
